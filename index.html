@@ -120,8 +120,7 @@ nav button{letter-spacing:.2px}
 <div class="stat"><b id="d-avail">-</b><span>Available</span></div>
 <div class="stat"><b id="d-pct">-</b><span>% Sold</span></div>
 </div>
-<div class="card"><button class="refresh" onclick="loadDashboard();loadAnalytics(true)">Refresh</button>
-<h2>Live Dashboard</h2><div class="bar"><i id="d-bar" style="width:0%"></i></div>
+<div class="card"><h2>Live Dashboard <button class="refresh" onclick="loadDashboard();loadAnalytics(true)">Refresh</button></h2><div class="bar"><i id="d-bar" style="width:0%"></i></div>
 <div class="muted" id="d-updated">Loading...</div>
 <div id="d-stations"></div></div>
 <div class="card"><h2>By Booklet Code</h2><div id="d-codes"></div></div>
@@ -132,7 +131,7 @@ nav button{letter-spacing:.2px}
 <section id="tab-search" class="tab">
 <div class="card"><h2>Search Booklet</h2>
 <div class="searchwrap">
-<input id="searchInput" type="search" oninput="doSearch()" placeholder="Booklet no. / name / mobile" autocapitalize="characters" autocomplete="off">
+<input id="searchInput" type="text" oninput="doSearch()" placeholder="Booklet no. / name / mobile" autocapitalize="characters" autocomplete="off">
 <button id="searchClear" onclick="clearSearch()" aria-label="Clear search">✕</button>
 </div>
 <div class="chips">
@@ -536,7 +535,15 @@ function loadAnalytics(force){
     if(authFail(a))return;
     try{localStorage.setItem('bookletAnalytics',JSON.stringify(a));}catch(e){}
     renderAnalytics(a);
-  }).withFailureHandler(function(){}).analyticsData(PIN);
+  }).withFailureHandler(function(){
+    setTimeout(function(){
+      google.script.run.withSuccessHandler(function(a){
+        if(authFail(a))return;
+        try{localStorage.setItem('bookletAnalytics',JSON.stringify(a));}catch(e){}
+        renderAnalytics(a);
+      }).withFailureHandler(function(){}).analyticsData(PIN);
+    },2000);
+  }).analyticsData(PIN);
 }
 function bookletLabel(n){
   var codes=[[200,'IT'],[400,'VJ'],[600,'RR'],[800,'PP'],[1000,'LQ'],[2000,'MRT']];
@@ -549,7 +556,13 @@ function loadDashboard(){
     if(authFail(d))return;
     renderDashboard(d);
   }).withFailureHandler(function(){
-    document.getElementById('d-updated').textContent='Could not load. Tap Refresh.';
+    setTimeout(function(){
+      google.script.run.withSuccessHandler(function(d){
+        if(authFail(d))return;renderDashboard(d);
+      }).withFailureHandler(function(){
+        document.getElementById('d-updated').textContent='Showing last loaded data. Tap Refresh.';
+      }).dashboardData(PIN);
+    },2000);
   }).dashboardData(PIN);
 }
 function loadEntries(){

@@ -233,16 +233,16 @@ nav button{letter-spacing:.2px}
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycbxw9eM5D2rlgQi4dEq5tk1qxR6TuEJ88eBFVfJKzC1g9FKw4q1Clzt_S-lefHmt3C7Niw/exec';
 var __cbSeq=0;
-function apiCall(fn,args,onOk,onFail){
+function apiCall(fn,args,onOk,onFail,attempt){attempt=attempt||1;
   var cb='__bookletCb'+(++__cbSeq)+'_'+Date.now();
   var script=document.createElement('script');
   var done=false;
-  var timer=setTimeout(function(){finish(false);},30000);
+  var timer=setTimeout(function(){finish(false);},15000);
   function finish(ok,data){
     if(done)return;done=true;clearTimeout(timer);
     try{delete window[cb];}catch(e){window[cb]=undefined;}
     if(script.parentNode)script.parentNode.removeChild(script);
-    if(ok){if(onOk)onOk(data);}else{if(onFail)onFail(new Error('network'));}
+    if(ok){if(onOk)onOk(data);}else if(attempt<3){setTimeout(function(){apiCall(fn,args,onOk,onFail,attempt+1);},800*attempt);}else{if(onFail)onFail(new Error('network'));}
   }
   window[cb]=function(data){finish(true,data);};
   script.onerror=function(){finish(false);};

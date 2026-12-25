@@ -99,7 +99,8 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--
 <nav>
 <button id="nav-dashboard" class="active" onclick="showTab('dashboard')">Dashboard</button>
 <button id="nav-search" onclick="showTab('search')">Search</button>
-<button id="nav-entry" onclick="showTab('entry')">New Entry</button>
+<button id="nav-sold" onclick="showTab('sold')">Sold</button>
+<button id="nav-entry" onclick="showTab('entry')">Entry</button>
 <button id="nav-settings" onclick="showTab('settings')">Settings</button>
 </nav>
 <main>
@@ -125,6 +126,25 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--
 <button class="btn" id="searchBtn" onclick="doSearch()">Search</button>
 <div id="searchMsg"></div><div id="searchResult" style="margin-top:14px"></div>
 </div></section>
+<section id="tab-sold" class="tab">
+<div class="card"><button class="refresh" onclick="loadSold(true)">Refresh</button>
+<h2>Sold Booklets <span class="badge sold" id="sold-count">-</span></h2>
+<div class="muted" id="sold-updated">Loading...</div>
+<label>Search in sold list</label>
+<input id="soldSearch" type="text" placeholder="Booklet / name / mobile" autocapitalize="characters">
+<label>Order</label>
+<select id="soldOrder">
+<option value="newest">Newest sold first</option>
+<option value="oldest">Oldest sold first</option>
+<option value="booklet">Booklet number order</option>
+</select>
+<label>Selling Station</label>
+<select id="soldStation">
+<option value="">All stations</option><option>La Qbical Cafe</option><option>Dosa Charcoal</option><option>Seller</option>
+</select>
+</div>
+<div id="soldList"></div>
+</section>
 <section id="tab-entry" class="tab">
 <div class="card"><h2>New Booklet Entry</h2>
 <label>Booklet No.</label><input id="bookletNo" type="text" placeholder="e.g. VJ-246" autocapitalize="characters">
@@ -369,11 +389,12 @@ function resetIdle(){
   document.addEventListener(ev,resetIdle,true);
 });
 function showTab(name){
-  ['dashboard','search','entry','settings'].forEach(function(t){
+  ['dashboard','search','sold','entry','settings'].forEach(function(t){
     document.getElementById('tab-'+t).classList.toggle('active',t===name);
     document.getElementById('nav-'+t).classList.toggle('active',t===name);
   });
   if(name==='dashboard'){loadDashboard();loadAnalytics();}
+  if(name==='sold')loadSold();
   if(name==='settings') loadSettings();
 }
 function entryRow(e){
@@ -524,6 +545,65 @@ function loadAnalytics(force){
     renderAnalytics(a);
   }).withFailureHandler(function(){}).analyticsData(PIN);
 }
+var SOLD=[],soldAt=0,soldRole='';
+function renderSold(){
+  var q=(document.getElementById('soldSearch').value||'').trim().toLowerCase();
+  var order=document.getElementById('soldOrder').value;
+  var station=document.getElementById('soldStation').value;
+  var list=SOLD.filter(function(e){
+    if(station&&e.sellingStation!==station)return false;
+    if(!q)return true;
+    return (e.bookletNo+' '+e.customerName+' '+e.mobileNumber).toLowerCase().indexOf(q)>-1;
+  });
+  list=list.slice();
+  if(order==='oldest')list.sort(function(a,b){return a.tsMs-b.tsMs;});
+  else if(order==='booklet')list.sort(function(a,b){return a.n-b.n;});
+  else list.sort(function(a,b){return b.tsMs-a.tsMs;});
+  document.getElementById('sold-count').textContent=list.length+' / '+SOLD.length;
+  var owner=soldRole==='owner';
+  document.getElementById('soldList').innerHTML=list.length?list.map(function(e,i){
+    var mob=String(e.mobileNumber||'').replace(/\D/g,'');
+    return '<div class="card">'+
+    '<div class="row"><span><b style="font-size:18px;color:var(--primary)">'+esc(e.bookletNo)+'</b></span>'+
+    '<span class="badge '+(e.expired?'sold':'avail')+'">'+(e.expired?'Expired':'Active')+'</span></div>'+
+    '<div class="row"><span>Customer</span><b>'+esc(e.customerName||'-')+'</b></div>'+
+    '<div class="row"><span>Mobile</span><span><b>'+esc(e.mobileNumber||'-')+'</b>'+
+      (mob?' &nbsp;<a class="call" href="tel:+91'+mob+'">Call</a> &nbsp;<a class="call" href="https://wa.me/91'+mob+'" target="_blank">WhatsApp</a>':'')+'</span></div>'+
+    '<div class="row"><span>Selling Station</span><b>'+esc(e.sellingStation||'-')+'</b></div>'+
+    '<div class="row"><span>Sale Date</span><b>'+esc(e.date||'-')+'</b></div>'+
+    '<div class="row"><span>Expiry Date</span><b>'+esc(e.expiryDate||'-')+'</b></div>'+
+    '<div class="row"><span>Entry Time</span><b>'+esc(e.entryTime||'-')+'</b></div>'+
+    (owner?'<div class="row"><span>Amount</span><b>'+(e.amount==null?'Not recorded':money(e.amount))+'</b></div>'+
+           '<div class="row"><span>Payment Mode</span><b>'+esc(e.paymentMode||'Not recorded')+'</b></div>'+
+           '<div class="row"><span>Entered By</span><b>'+esc(e.enteredBy||'Not recorded')+'</b></div>':'')+
+    '</div>';
+  }).join(''):'<div class="card"><div class="muted">No sold booklets match.</div></div>';
+}
+function loadSold(force){
+  if(!PIN)return;
+  try{
+    var cached=JSON.parse(localStorage.getItem('bookletSold')||'null');
+    if(cached&&cached.role===ROLE){SOLD=cached.entries||[];soldRole=cached.role;renderSold();}
+  }catch(e){}
+  if(!force&&Date.now()-soldAt<60000&&SOLD.length)return;
+  soldAt=Date.now();
+  google.script.run.withSuccessHandler(function(r){
+    if(authFail(r))return;
+    if(!r.ok){document.getElementById('sold-updated').textContent=r.error||'Could not load.';return;}
+    SOLD=r.entries||[];soldRole=r.role;
+    try{localStorage.setItem('bookletSold',JSON.stringify(r));}catch(e){}
+    document.getElementById('sold-updated').textContent='Updated just now · '+(r.role==='owner'?'Owner view (all details)':'Staff view (money hidden)');
+    renderSold();
+  }).withFailureHandler(function(){
+    document.getElementById('sold-updated').textContent='Could not load. Tap Refresh.';
+  }).soldList(PIN);
+}
+document.addEventListener('DOMContentLoaded',function(){
+  ['soldSearch','soldOrder','soldStation'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.addEventListener('input',renderSold);el.addEventListener('change',renderSold);}
+  });
+});
 function loadDashboard(){
   if(!PIN)return;
   google.script.run.withSuccessHandler(function(d){

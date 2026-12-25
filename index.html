@@ -128,15 +128,15 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--
 </div></section>
 <section id="tab-sold" class="tab">
 <div class="card"><button class="refresh" onclick="loadSold(true)">Refresh</button>
-<h2>Sold Booklets <span class="badge sold" id="sold-count">-</span></h2>
+<h2>Booklets 1-2000 <span class="badge sold" id="sold-count">-</span></h2>
 <div class="muted" id="sold-updated">Loading...</div>
 <label>Search in sold list</label>
 <input id="soldSearch" type="text" placeholder="Booklet / name / mobile" autocapitalize="characters">
-<label>Order</label>
+<label>Show</label>
 <select id="soldOrder">
-<option value="newest">Newest sold first</option>
-<option value="oldest">Oldest sold first</option>
-<option value="booklet">Booklet number order</option>
+<option value="all">All 1-2000</option>
+<option value="sold">Sold only</option>
+<option value="available">Available only</option>
 </select>
 <label>Selling Station</label>
 <select id="soldStation">
@@ -546,26 +546,44 @@ function loadAnalytics(force){
   }).withFailureHandler(function(){}).analyticsData(PIN);
 }
 var SOLD=[],soldAt=0,soldRole='';
+var soldShow=200;
+function bookletLabel(n){
+  var codes=[[200,'IT'],[400,'VJ'],[600,'RR'],[800,'PP'],[1000,'LQ'],[2000,'MRT']];
+  for(var i=0;i<codes.length;i++)if(n<=codes[i][0])return codes[i][1]+'-'+n;
+  return String(n);
+}
 function renderSold(){
   var q=(document.getElementById('soldSearch').value||'').trim().toLowerCase();
-  var order=document.getElementById('soldOrder').value;
+  var show=document.getElementById('soldOrder').value;
   var station=document.getElementById('soldStation').value;
-  var list=SOLD.filter(function(e){
-    if(station&&e.sellingStation!==station)return false;
-    if(!q)return true;
-    return (e.bookletNo+' '+e.customerName+' '+e.mobileNumber).toLowerCase().indexOf(q)>-1;
-  });
-  list=list.slice();
-  if(order==='oldest')list.sort(function(a,b){return a.tsMs-b.tsMs;});
-  else if(order==='booklet')list.sort(function(a,b){return a.n-b.n;});
-  else list.sort(function(a,b){return b.tsMs-a.tsMs;});
-  document.getElementById('sold-count').textContent=list.length+' / '+SOLD.length;
+  var byN={};
+  SOLD.forEach(function(e){byN[e.n]=e;});
+  var list=[];
+  for(var n=1;n<=2000;n++){
+    var e=byN[n]||null;
+    if(show==='sold'&&!e)continue;
+    if(show==='available'&&e)continue;
+    if(station&&(!e||e.sellingStation!==station))continue;
+    if(q){
+      var hay=(bookletLabel(n)+' '+(e?e.customerName+' '+e.mobileNumber:'available')).toLowerCase();
+      if(hay.indexOf(q)===-1)continue;
+    }
+    list.push({n:n,e:e});
+  }
+  document.getElementById('sold-count').textContent=SOLD.length+' sold · '+(2000-SOLD.length)+' available';
   var owner=soldRole==='owner';
-  document.getElementById('soldList').innerHTML=list.length?list.map(function(e,i){
+  var visible=list.slice(0,soldShow);
+  document.getElementById('soldList').innerHTML=(visible.length?visible.map(function(item){
+    var n=item.n,e=item.e;
+    if(!e){
+      return '<div class="card" style="padding:14px 18px"><div class="row" style="border:0;padding:0">'+
+      '<span><b style="font-size:16px">'+bookletLabel(n)+'</b></span>'+
+      '<span class="badge avail">Available</span></div></div>';
+    }
     var mob=String(e.mobileNumber||'').replace(/\D/g,'');
     return '<div class="card">'+
     '<div class="row"><span><b style="font-size:18px;color:var(--primary)">'+esc(e.bookletNo)+'</b></span>'+
-    '<span class="badge '+(e.expired?'sold':'avail')+'">'+(e.expired?'Expired':'Active')+'</span></div>'+
+    '<span class="badge '+(e.expired?'sold':'avail')+'">'+(e.expired?'Expired':'Sold · Active')+'</span></div>'+
     '<div class="row"><span>Customer</span><b>'+esc(e.customerName||'-')+'</b></div>'+
     '<div class="row"><span>Mobile</span><span><b>'+esc(e.mobileNumber||'-')+'</b>'+
       (mob?' &nbsp;<a class="call" href="tel:+91'+mob+'">Call</a> &nbsp;<a class="call" href="https://wa.me/91'+mob+'" target="_blank">WhatsApp</a>':'')+'</span></div>'+
@@ -577,7 +595,8 @@ function renderSold(){
            '<div class="row"><span>Payment Mode</span><b>'+esc(e.paymentMode||'Not recorded')+'</b></div>'+
            '<div class="row"><span>Entered By</span><b>'+esc(e.enteredBy||'Not recorded')+'</b></div>':'')+
     '</div>';
-  }).join(''):'<div class="card"><div class="muted">No sold booklets match.</div></div>';
+  }).join(''):'<div class="card"><div class="muted">No booklets match.</div></div>')+
+  (list.length>visible.length?'<button class="btn2" onclick="soldShow+=400;renderSold()">Show more ('+visible.length+' of '+list.length+')</button>':'');
 }
 function loadSold(force){
   if(!PIN)return;
@@ -601,7 +620,7 @@ function loadSold(force){
 document.addEventListener('DOMContentLoaded',function(){
   ['soldSearch','soldOrder','soldStation'].forEach(function(id){
     var el=document.getElementById(id);
-    if(el){el.addEventListener('input',renderSold);el.addEventListener('change',renderSold);}
+    if(el){var h=function(){soldShow=200;renderSold();};el.addEventListener('input',h);el.addEventListener('change',h);}
   });
 });
 function loadDashboard(){

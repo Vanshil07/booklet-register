@@ -102,7 +102,7 @@ nav button{letter-spacing:.2px}
 <div id="lockScreen"><div class="box">
 <h2>Booklet Register</h2>
 <p class="muted">Dosa Charcoal &amp; La Qbical Cafe<br>Enter staff PIN to continue</p>
-<input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN">
+<input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" onkeydown="if(event.key==='Enter')unlock()">
 <button class="btn" id="unlockBtn" onclick="unlock()">Unlock</button>
 <div id="pinMsg"></div>
 </div></div>
@@ -419,6 +419,9 @@ function applySettings(){
   d.min=new Date(ist.getTime()-CFG.maxBackdateDays*86400000).toISOString().slice(0,10);
   if(CFG.futureAllowed)d.removeAttribute('max');
   else d.max=ist.toISOString().slice(0,10);
+  if(!d.value)d.value=ist.toISOString().slice(0,10);
+  var myName=localStorage.getItem('bookletEnteredBy')||'';
+  if(myName&&!document.getElementById('enteredBy').value)document.getElementById('enteredBy').value=myName;
   var st=localStorage.getItem('bookletDefaultStation')||'';
   if(st&&!document.getElementById('sellingStation').value)document.getElementById('sellingStation').value=st;
   if(CFG.defaultAmount!==''&&CFG.defaultAmount!=null&&!document.getElementById('amount').value)
@@ -431,7 +434,7 @@ function loadSettings(){
     if(!r.ok)return;
     ROLE=r.role;sessionStorage.setItem('bookletRole',ROLE);
     CFG=r;applySettings();
-  }).getSettings(PIN);
+  }).withFailureHandler(function(){}).getSettings(PIN);
 }
 function saveDeviceSettings(){
   localStorage.setItem('bookletEnteredBy',val('set-myname'));
@@ -632,7 +635,9 @@ function doSearch(){
       }).join('');
       return;
     }
-    var ordered=ENTRIES.slice().sort(function(a,b){return a.n-b.n;});
+    var ordered=ENTRIES.filter(function(e){return !station||e.sellingStation===station;})
+      .sort(function(a,b){return a.n-b.n;});
+    count.textContent=ordered.length+' sold'+(station?' at '+station:'')+' · '+(2000-ENTRIES.length)+' available · in booklet order from 1';
     box.innerHTML=ordered.length
       ?'<div class="muted" style="margin-top:10px">Sold booklets in order from booklet 1</div>'+ordered.slice(0,50).map(searchCard).join('')
       :'<div class="muted">No entries yet.</div>';
@@ -654,6 +659,11 @@ function doSearch(){
          '<span class="badge avail">Available</span></div>'+
          '<p class="muted">This booklet is not sold yet.</p>'+
          '<button class="btn" onclick="sellBooklet(\''+label+'\')">Sell This Booklet</button></div>';
+      return;
+    }
+    if(station&&found.sellingStation!==station){
+      count.textContent='0 results at '+station;
+      box.innerHTML='<div class="muted" style="margin-top:10px">'+label+' was sold at '+esc(found.sellingStation)+', not '+esc(station)+'.</div>';
       return;
     }
     count.textContent='1 result';
@@ -734,8 +744,8 @@ function confirmEntry(){
     '<div class="row"><span>Mobile</span><b>'+esc(data.mobileNumber)+'</b></div>'+
     '<div class="row"><span>Selling Station</span><b>'+esc(data.sellingStation)+'</b></div>'+
     '<div class="row"><span>Date</span><b>'+esc(data.date)+'</b></div>'+
-    '<div class="row"><span>Amount</span><b>₹'+esc(data.amount)+' · '+esc(data.paymentMode)+'</b></div>'+
-    '<div class="row"><span>Entered By</span><b>'+esc(data.enteredBy)+'</b></div>'+
+    '<div class="row"><span>Amount</span><b>'+(data.amount===''?'Not recorded':'₹'+esc(data.amount)+(data.paymentMode?' · '+esc(data.paymentMode):''))+'</b></div>'+
+    '<div class="row"><span>Entered By</span><b>'+esc(data.enteredBy||'Not recorded')+'</b></div>'+
     '<div id="mobileWarn"></div>';
   document.getElementById('confirmBody').innerHTML=body;
   document.getElementById('confirmModal').style.display='flex';
@@ -769,14 +779,14 @@ function attempt(n){
       if(e.customerName.toLowerCase()===data.customerName.toLowerCase()&&
          String(e.mobileNumber).replace(/\D/g,'').slice(-10)===digits){
         setMsg('<div class="ok">Saved - Booklet '+e.bookletNo+' - Expiry '+e.expiryDate+'</div>');
-        clearForm();loadDashboard();loadEntries();return;
+        clearForm();loadDashboard();loadEntries();loadAnalytics(true);return;
       }
       showSold(e);return;
     }
     if(!r.ok){setMsg('<div class="err">'+r.error+'</div>');return;}
     localStorage.setItem('bookletEnteredBy',data.enteredBy);
     setMsg('<div class="ok">Saved - Booklet '+r.bookletNo+' - Expiry '+r.expiryDate+'</div>');
-    clearForm();loadDashboard();loadEntries();
+    clearForm();loadDashboard();loadEntries();loadAnalytics(true);
   }).withFailureHandler(function(){
     if(n<3){setTimeout(function(){submitting=false;attempt(n+1);},3000);return;}
     submitting=false;btn.disabled=false;btn.textContent='Review & Submit';
@@ -790,7 +800,7 @@ function clearForm(){
   if(CFG.defaultAmount!==''&&CFG.defaultAmount!=null)document.getElementById('amount').value=CFG.defaultAmount;
 }
 function openOwner(booklet){
-  ownerBooklet=booklet;
+  ownerBooklet=booklet;deleteArmed=false;
   document.getElementById('ownerPin').value='';
   document.getElementById('ownerPinStep').style.display='block';
   document.getElementById('ownerForm').style.display='none';
@@ -804,6 +814,7 @@ function ddmmyyyyToIso(s){
 }
 function ownerLoad(){
   var pin=val('ownerPin');
+  if(!pin){document.getElementById('ownerMsg').innerHTML='<div class="err">Enter owner PIN.</div>';return;}
   google.script.run.withSuccessHandler(function(r){
     if(!r.ok){document.getElementById('ownerMsg').innerHTML='<div class="err">'+r.error+'</div>';return;}
     document.getElementById('ownerPinStep').style.display='none';
@@ -832,13 +843,22 @@ function ownerSave(){
     document.getElementById('ownerMsg').innerHTML='<div class="err">Save failed. Try again.</div>';
   }).ownerUpdate(ownerBooklet,data,val('ownerPin'));
 }
+var deleteArmed=false;
 function ownerDeleteEntry(){
-  if(!confirm('Delete entry '+ownerBooklet+'? Booklet will become available again.'))return;
+  var btn=document.querySelector('#ownerForm .btndanger');
+  if(!deleteArmed){
+    deleteArmed=true;
+    if(btn)btn.textContent='Tap again to confirm delete '+ownerBooklet;
+    document.getElementById('ownerMsg').innerHTML='<div class="warn">Delete '+esc(ownerBooklet)+'? Booklet will become available again.</div>';
+    setTimeout(function(){deleteArmed=false;if(btn)btn.textContent='Delete This Entry';},5000);
+    return;
+  }
+  deleteArmed=false;
   google.script.run.withSuccessHandler(function(r){
     if(!r.ok){document.getElementById('ownerMsg').innerHTML='<div class="err">'+r.error+'</div>';return;}
     closeModal('ownerModal');
     document.getElementById('searchResult').innerHTML='<div class="ok">Deleted '+esc(r.bookletNo)+'. It is available again.</div>';
-    loadDashboard();
+    loadDashboard();loadEntries();loadAnalytics(true);
   }).withFailureHandler(function(){
     document.getElementById('ownerMsg').innerHTML='<div class="err">Delete failed. Try again.</div>';
   }).ownerDelete(ownerBooklet,val('ownerPin'));
@@ -853,6 +873,6 @@ if(PIN){
   }).unlockData(PIN);
 }
 setInterval(function(){
-  if(PIN&&document.getElementById('tab-dashboard').classList.contains('active'))loadDashboard();
+  if(PIN&&!document.hidden&&document.getElementById('tab-dashboard').classList.contains('active'))loadDashboard();
 },30000);
 </script></body></html>

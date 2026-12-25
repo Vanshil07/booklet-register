@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booklet Register - Dosa Charcoal & La Qbical Cafe</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Booklet Register">
+<meta name="theme-color" content="#811D25"><base target="_top">
+<meta name="theme-color" content="#811d25">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Booklet Register">
+<style>
+:root{--primary:var(--primary);--primary-light:var(--primary-light);--bg:var(--bg)}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:var(--bg);margin:0;color:#222}
+header{background:var(--primary);color:#fff;padding:18px 20px 14px;display:flex;justify-content:space-between;align-items:flex-start}
+header h1{margin:0;font-size:23px}header p{margin:4px 0 0;color:var(--primary-light);font-size:13px}
+.lockbtn{border:1px solid var(--primary-light);background:transparent;color:var(--primary-light);padding:7px 12px;border-radius:20px;font-weight:bold}
+nav{display:flex;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+nav button{flex:1;padding:14px 2px;border:0;background:#fff;font-size:14px;font-weight:bold;color:#666;border-bottom:3px solid transparent}
+nav button.active{color:var(--primary);border-bottom-color:var(--primary)}
+main{max-width:640px;margin:auto;padding:16px}
+.tab{display:none}.tab.active{display:block}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 24px rgba(0,0,0,.07);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:14px;padding:16px 8px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.07)}
+.stat b{display:block;font-size:26px;color:var(--primary)}.stat span{font-size:12px;color:#666}
+.bar{height:12px;background:#eee;border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:8px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f0e9e2;font-size:14px}
+.row:last-child{border-bottom:0}.muted{color:#777;font-size:12px}
+h2{font-size:17px;color:var(--primary);margin:0 0 10px}
+label{display:block;font-weight:bold;margin:14px 0 6px;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;background:#fff}
+.btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:16px;font-weight:bold}
+.btn:disabled{opacity:.55}
+.btn2{width:100%;margin-top:10px;padding:13px;border:1px solid var(--primary);border-radius:10px;background:#fff;color:var(--primary);font-size:15px;font-weight:bold}
+.btndanger{width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:#b3261e;color:#fff;font-size:15px;font-weight:bold}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.sold{background:#fce8e9;color:var(--primary)}.avail{background:#e6f4ea;color:#137333}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px;z-index:10;overflow:auto}
+.box{background:#fff;border-radius:16px;padding:24px;max-width:440px;width:100%;margin:auto}
+.box h2{margin-top:0}
+.ok{color:#137333;font-weight:bold;margin-top:14px}.err{color:#b3261e;font-weight:bold;margin-top:14px}
+.warn{background:#fff4e0;border:1px solid #f0b429;color:#7a5200;border-radius:10px;padding:10px;margin-top:12px;font-size:14px}
+a.call{color:var(--primary);font-weight:bold;text-decoration:none}
+.refresh{float:right;border:0;background:var(--bg);color:var(--primary);font-weight:bold;padding:7px 12px;border-radius:20px}
+#lockScreen{position:fixed;inset:0;background:var(--primary);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+#lockScreen .box{text-align:center}
+#pinInput{text-align:center;font-size:28px;letter-spacing:8px}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.themebtn{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid #eee;border-radius:12px;background:#fff;font-weight:bold;font-size:14px;text-align:left}
+.themebtn.active{border-color:var(--primary)}
+.swatch{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:12px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.chart .barv{width:100%;max-width:26px;background:var(--primary);border-radius:5px 5px 0 0;min-height:3px}
+.chart .lab{font-size:9px;color:#888;margin-top:4px;transform:rotate(-35deg);white-space:nowrap}
+.chart .val{font-size:10px;font-weight:bold;color:var(--primary)}
+</style></head><body>
+<div id="lockScreen"><div class="box">
+<h2>Booklet Register</h2>
+<p class="muted">Dosa Charcoal &amp; La Qbical Cafe<br>Enter staff PIN to continue</p>
+<input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN">
+<button class="btn" id="unlockBtn" onclick="unlock()">Unlock</button>
+<div id="pinMsg"></div>
+</div></div>
+<header><div><h1>Booklet Register</h1><p>Dosa Charcoal &amp; La Qbical Cafe · IT-1 to MRT-2000</p></div>
+<button class="lockbtn" onclick="lockApp()">Lock</button></header>
+<nav>
+<button id="nav-dashboard" class="active" onclick="showTab('dashboard')">Dashboard</button>
+<button id="nav-search" onclick="showTab('search')">Search</button>
+<button id="nav-entry" onclick="showTab('entry')">New Entry</button>
+<button id="nav-settings" onclick="showTab('settings')">Settings</button>
+</nav>
+<main>
+<section id="tab-dashboard" class="tab active">
+<div class="grid">
+<div class="stat"><b id="d-sold">-</b><span>Sold</span></div>
+<div class="stat"><b id="d-avail">-</b><span>Available</span></div>
+<div class="stat"><b id="d-pct">-</b><span>% Sold</span></div>
+</div>
+<div class="card"><button class="refresh" onclick="loadDashboard()">Refresh</button>
+<h2>Live Dashboard</h2><div class="bar"><i id="d-bar" style="width:0%"></i></div>
+<div class="muted" id="d-updated">Loading...</div>
+<div id="d-stations"></div></div>
+<div class="card"><h2>By Booklet Code</h2><div id="d-codes"></div></div>
+<div class="card"><h2>Expiry</h2><div id="d-expiry"></div></div>
+<div class="card"><h2>Recent Entries</h2><div id="d-recent"></div></div>
+<div id="analytics"><div class="card"><h2>Analytics</h2><div class="muted">Loading analytics...</div></div></div>
+</section>
+<section id="tab-search" class="tab">
+<div class="card"><h2>Search Booklet</h2>
+<label>Booklet No. / Customer Name / Mobile</label>
+<input id="searchInput" type="text" placeholder="e.g. VJ-246" autocapitalize="characters">
+<button class="btn" id="searchBtn" onclick="doSearch()">Search</button>
+<div id="searchMsg"></div><div id="searchResult" style="margin-top:14px"></div>
+</div></section>
+<section id="tab-entry" class="tab">
+<div class="card"><h2>New Booklet Entry</h2>
+<label>Booklet No.</label><input id="bookletNo" type="text" placeholder="e.g. VJ-246" autocapitalize="characters">
+<label>Customer Name</label><input id="customerName" type="text">
+<label>Mobile Number</label><input id="mobileNumber" type="tel" inputmode="numeric" maxlength="13">
+<label>Selling Station</label>
+<select id="sellingStation"><option value="">Select</option><option>La Qbical Cafe</option><option>Dosa Charcoal</option><option>Seller</option></select>
+<label>Date</label><input id="date" type="date">
+<label>Amount Received (₹)</label><input id="amount" type="number" inputmode="numeric" min="0" placeholder="e.g. 999">
+<label>Payment Mode</label>
+<select id="paymentMode"><option value="">Select</option><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select>
+<label>Entered By (Your Name)</label><input id="enteredBy" type="text" placeholder="Staff name">
+<button class="btn" id="submitBtn" onclick="confirmEntry()">Review &amp; Submit</button>
+<div id="msg"></div>
+</div></section>
+<section id="tab-settings" class="tab">
+<div class="card"><h2>Settings</h2>
+<div class="row"><span>Logged in as</span><b id="set-role">-</b></div>
+<div class="row"><span>Booklets</span><b>IT-1 to MRT-2000</b></div>
+<div class="row"><span>Expiry rule</span><b>Exactly 1 year from date</b></div>
+<div class="row"><span>Date rule</span><b id="set-daterule">-</b></div>
+</div>
+<div class="card"><h2>Theme</h2>
+<p class="muted">Pick a theme for this device. It applies instantly.</p>
+<div class="themes" id="themePicker"></div>
+<div id="themeMsg"></div>
+</div>
+<div class="card"><h2>My Device Settings</h2>
+<label>My Name (Entered By)</label><input id="set-myname" type="text" placeholder="Staff name">
+<label>Default Selling Station</label>
+<select id="set-station"><option value="">Ask every time</option><option>La Qbical Cafe</option><option>Dosa Charcoal</option><option>Seller</option></select>
+<button class="btn" onclick="saveDeviceSettings()">Save My Settings</button>
+<div id="deviceMsg"></div>
+<button class="btn2" onclick="lockApp()">Lock App</button>
+</div>
+<div class="card" id="ownerSettings" style="display:none"><h2>Owner Settings</h2>
+<p class="muted">Only owner can see and change these. Leave PIN blank to keep current PIN.</p>
+<label>New Staff PIN (4-6 digits)</label><input id="set-staffpin" type="password" inputmode="numeric" maxlength="6" placeholder="Keep current">
+<label>New Owner PIN (4-6 digits)</label><input id="set-ownerpin" type="password" inputmode="numeric" maxlength="6" placeholder="Keep current">
+<label>Max Backdate Days</label><input id="set-backdate" type="number" inputmode="numeric" min="0" max="365">
+<label>Allow Future Date</label>
+<select id="set-future"><option value="no">No</option><option value="yes">Yes</option></select>
+<label>Amount + Payment Mode Required</label>
+<select id="set-reqamount"><option value="yes">Yes</option><option value="no">No</option></select>
+<label>Entered By Required</label>
+<select id="set-reqentered"><option value="yes">Yes</option><option value="no">No</option></select>
+<label>Default Amount (₹, blank = none)</label><input id="set-defamount" type="number" inputmode="numeric" min="0">
+<label>Default Theme (for all staff devices)</label>
+<select id="set-theme-default"><option>Wine</option><option>Midnight</option><option>Royal Blue</option><option>Emerald</option><option>Sunset</option><option>Purple</option><option>Rose</option><option>Teal</option></select>
+<button class="btn" onclick="saveOwnerSettings()">Save Owner Settings</button>
+<div id="ownerSetMsg"></div>
+<p class="muted">Secret columns (entry time, entered by, amount, payment) and PINs are also in the Google Sheet hidden Settings tab. Weekly backup runs every Monday.</p>
+</div>
+<div class="card" id="staffNote"><h2>Owner-Only Settings</h2>
+<p class="muted">PIN change, date rules, amount rules and other system settings can only be changed by the owner. Login with owner PIN to access them.</p>
+</div>
+</section>
+</main>
+<div class="modal" id="modal"><div class="box">
+<h2>Booklet already sold</h2><div id="modalBody"></div>
+<button class="btn" onclick="closeModal('modal')">OK</button>
+</div></div>
+<div class="modal" id="confirmModal"><div class="box">
+<h2>Check before saving</h2><div id="confirmBody"></div>
+<button class="btn" id="confirmBtn" onclick="submitForm()">Yes, Save Entry</button>
+<button class="btn2" onclick="closeModal('confirmModal')">Go Back &amp; Fix</button>
+</div></div>
+<div class="modal" id="ownerModal"><div class="box">
+<h2>Owner Edit</h2>
+<div id="ownerPinStep">
+<label>Owner PIN</label><input id="ownerPin" type="password" inputmode="numeric" maxlength="6">
+<button class="btn" onclick="ownerLoad()">Open Entry</button>
+</div>
+<div id="ownerForm" style="display:none">
+<label>Customer Name</label><input id="o-customerName" type="text">
+<label>Mobile Number</label><input id="o-mobileNumber" type="tel" inputmode="numeric">
+<label>Selling Station</label>
+<select id="o-sellingStation"><option>La Qbical Cafe</option><option>Dosa Charcoal</option><option>Seller</option></select>
+<label>Date</label><input id="o-date" type="date">
+<label>Amount Received (₹)</label><input id="o-amount" type="number" inputmode="numeric" min="0">
+<label>Payment Mode</label>
+<select id="o-paymentMode"><option value="">Select</option><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select>
+<label>Entered By</label><input id="o-enteredBy" type="text">
+<button class="btn" onclick="ownerSave()">Save Changes</button>
+<button class="btndanger" onclick="ownerDeleteEntry()">Delete This Entry</button>
+</div>
+<div id="ownerMsg"></div>
+<button class="btn2" onclick="closeModal('ownerModal')">Close</button>
+</div></div>
+<script>
+var API_URL='https://script.google.com/macros/s/AKfycbxw9eM5D2rlgQi4dEq5tk1qxR6TuEJ88eBFVfJKzC1g9FKw4q1Clzt_S-lefHmt3C7Niw/exec';
+var __cbSeq=0;
+function apiCall(fn,args,onOk,onFail){
+  var cb='__bookletCb'+(++__cbSeq)+'_'+Date.now();
+  var script=document.createElement('script');
+  var done=false;
+  var timer=setTimeout(function(){finish(false);},30000);
+  function finish(ok,data){
+    if(done)return;done=true;clearTimeout(timer);
+    try{delete window[cb];}catch(e){window[cb]=undefined;}
+    if(script.parentNode)script.parentNode.removeChild(script);
+    if(ok){if(onOk)onOk(data);}else{if(onFail)onFail(new Error('network'));}
+  }
+  window[cb]=function(data){finish(true,data);};
+  script.onerror=function(){finish(false);};
+  script.src=API_URL+'?api='+encodeURIComponent(fn)+'&args='+
+    encodeURIComponent(JSON.stringify(args))+'&callback='+cb+'&_='+Date.now();
+  document.head.appendChild(script);
+}
+var google={script:{}};
+Object.defineProperty(google.script,'run',{get:function(){
+  var onOk=null,onFail=null;
+  var runner=new Proxy({},{
+    get:function(target,prop){
+      if(prop==='withSuccessHandler')return function(f){onOk=f;return runner;};
+      if(prop==='withFailureHandler')return function(f){onFail=f;return runner;};
+      return function(){apiCall(String(prop),Array.prototype.slice.call(arguments),onOk,onFail);};
+    }
+  });
+  return runner;
+}});
+</script>
+<script>
+var submitting=false;
+var PIN=sessionStorage.getItem('bookletPin')||'';
+var ownerBooklet='';
+var ROLE=sessionStorage.getItem('bookletRole')||'';
+var CFG={maxBackdateDays:7,futureAllowed:false,requireAmount:true,requireEnteredBy:true,defaultAmount:''};
+var idleTimer=null;
+var ENTRIES=[];var entriesLoaded=false;
+function pinHash(pin){
+  var h=5381,str='booklet:'+pin;
+  for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  return String(h);
+}
+function saveUnlockCache(pin,r){
+  try{
+    localStorage.setItem('bookletPinHash',pinHash(pin));
+    localStorage.setItem('bookletCache',JSON.stringify({
+      role:r.role,maxBackdateDays:r.maxBackdateDays,futureAllowed:r.futureAllowed,
+      requireAmount:r.requireAmount,requireEnteredBy:r.requireEnteredBy,
+      defaultAmount:r.defaultAmount,theme:r.theme,
+      dashboard:r.dashboard,entries:r.entries}));
+  }catch(e){}
+}
+function openApp(pin,r){
+  PIN=pin;ROLE=r.role||'staff';CFG=r;
+  ENTRIES=r.entries||[];entriesLoaded=true;
+  sessionStorage.setItem('bookletPin',pin);sessionStorage.setItem('bookletRole',ROLE);
+  document.getElementById('lockScreen').style.display='none';
+  document.getElementById('pinInput').value='';
+  applySettings();renderDashboard(r.dashboard);loadAnalytics();resetIdle();
+}
+var THEMES={
+ 'Wine':{primary:'#811d25',light:'#eddcc0',bg:'#f7f3ee'},
+ 'Midnight':{primary:'#111827',light:'#d1d5db',bg:'#f3f4f6'},
+ 'Royal Blue':{primary:'#1d4ed8',light:'#dbeafe',bg:'#eff6ff'},
+ 'Emerald':{primary:'#047857',light:'#d1fae5',bg:'#ecfdf5'},
+ 'Sunset':{primary:'#c2410c',light:'#ffedd5',bg:'#fff7ed'},
+ 'Purple':{primary:'#6d28d9',light:'#ede9fe',bg:'#f5f3ff'},
+ 'Rose':{primary:'#be123c',light:'#ffe4e6',bg:'#fff1f2'},
+ 'Teal':{primary:'#0f766e',light:'#ccfbf1',bg:'#f0fdfa'}
+};
+function applyTheme(name){
+  var th=THEMES[name]||THEMES['Wine'];
+  document.documentElement.style.setProperty('--primary',th.primary);
+  document.documentElement.style.setProperty('--primary-light',th.light);
+  document.documentElement.style.setProperty('--bg',th.bg);
+  var picker=document.getElementById('themePicker');
+  if(picker){
+    picker.innerHTML=Object.keys(THEMES).map(function(k){
+      return '<button class="themebtn'+(k===name?' active':'')+'" onclick="pickTheme(\''+k+'\')">'+
+        '<span class="swatch" style="background:'+THEMES[k].primary+'"></span>'+k+'</button>';
+    }).join('');
+  }
+}
+function pickTheme(name){
+  localStorage.setItem('bookletTheme',name);
+  applyTheme(name);
+  document.getElementById('themeMsg').innerHTML='<div class="ok">'+name+' theme applied on this device.</div>';
+}
+applyTheme(localStorage.getItem('bookletTheme')||'Wine');
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function val(id){return document.getElementById(id).value.trim();}
+function authFail(r){if(r&&r.auth){lockApp();return true;}return false;}
+function unlock(){
+  var pin=val('pinInput');
+  if(!pin){document.getElementById('pinMsg').innerHTML='<div class="err">Enter PIN.</div>';return;}
+  var cached=null;
+  try{cached=JSON.parse(localStorage.getItem('bookletCache')||'null');}catch(e){}
+  if(cached&&localStorage.getItem('bookletPinHash')===pinHash(pin)){
+    openApp(pin,cached);
+    google.script.run.withSuccessHandler(function(r){
+      if(!r.ok){
+        localStorage.removeItem('bookletPinHash');localStorage.removeItem('bookletCache');
+        lockApp();
+        document.getElementById('pinMsg').innerHTML='<div class="err">'+r.error+'</div>';
+        return;
+      }
+      saveUnlockCache(pin,r);
+      ROLE=r.role||ROLE;CFG=r;ENTRIES=r.entries||[];entriesLoaded=true;
+      applySettings();renderDashboard(r.dashboard);
+    }).unlockData(pin);
+    return;
+  }
+  var btn=document.getElementById('unlockBtn');btn.disabled=true;btn.textContent='Checking...';
+  google.script.run.withSuccessHandler(function(r){
+    btn.disabled=false;btn.textContent='Unlock';
+    if(!r.ok){document.getElementById('pinMsg').innerHTML='<div class="err">'+r.error+'</div>';return;}
+    saveUnlockCache(pin,r);
+    openApp(pin,r);
+  }).withFailureHandler(function(){
+    btn.disabled=false;btn.textContent='Unlock';
+    document.getElementById('pinMsg').innerHTML='<div class="err">Could not check PIN. Try again.</div>';
+  }).unlockData(pin);
+}
+document.getElementById('pinInput').addEventListener('keydown',function(e){if(e.key==='Enter')unlock();});
+function lockApp(){
+  PIN='';ROLE='';sessionStorage.removeItem('bookletPin');sessionStorage.removeItem('bookletRole');
+  if(idleTimer){clearTimeout(idleTimer);idleTimer=null;}
+  ENTRIES=[];entriesLoaded=false;
+  document.getElementById('lockScreen').style.display='flex';
+}
+function resetIdle(){
+  if(!PIN)return;
+  if(idleTimer)clearTimeout(idleTimer);
+  idleTimer=setTimeout(function(){
+    lockApp();
+    document.getElementById('pinMsg').innerHTML='<div class="err">Locked after 10 minutes of no use. Enter PIN again.</div>';
+  },10*60000);
+}
+['click','keydown','touchstart'].forEach(function(ev){
+  document.addEventListener(ev,resetIdle,true);
+});
+function showTab(name){
+  ['dashboard','search','entry','settings'].forEach(function(t){
+    document.getElementById('tab-'+t).classList.toggle('active',t===name);
+    document.getElementById('nav-'+t).classList.toggle('active',t===name);
+  });
+  if(name==='dashboard'){loadDashboard();loadAnalytics();}
+  if(name==='settings') loadSettings();
+}
+function entryRow(e){
+  return '<div class="row"><div><b>'+esc(e.bookletNo)+'</b> · '+esc(e.customerName)+
+    '<div class="muted">'+esc(e.sellingStation)+' · '+esc(e.date)+' → '+esc(e.expiryDate)+'</div></div>'+
+    '<a class="call" href="tel:+91'+esc(e.mobileNumber)+'">Call</a></div>';
+}
+function applySettings(){
+  document.getElementById('set-role').textContent=ROLE==='owner'?'Owner':'Staff';
+  document.getElementById('set-daterule').textContent=
+    'Max '+CFG.maxBackdateDays+' days back'+(CFG.futureAllowed?', future allowed':', no future date');
+  document.getElementById('ownerSettings').style.display=ROLE==='owner'?'block':'none';
+  document.getElementById('staffNote').style.display=ROLE==='owner'?'none':'block';
+  document.getElementById('set-myname').value=localStorage.getItem('bookletEnteredBy')||'';
+  document.getElementById('set-station').value=localStorage.getItem('bookletDefaultStation')||'';
+  if(ROLE==='owner'){
+    document.getElementById('set-backdate').value=CFG.maxBackdateDays;
+    document.getElementById('set-future').value=CFG.futureAllowed?'yes':'no';
+    document.getElementById('set-reqamount').value=CFG.requireAmount?'yes':'no';
+    document.getElementById('set-reqentered').value=CFG.requireEnteredBy?'yes':'no';
+    document.getElementById('set-defamount').value=CFG.defaultAmount||'';
+    document.getElementById('set-theme-default').value=CFG.theme||'Wine';
+  }
+  if(!localStorage.getItem('bookletTheme')&&CFG.theme)applyTheme(CFG.theme);
+  else applyTheme(localStorage.getItem('bookletTheme')||CFG.theme||'Wine');
+  var now=new Date();
+  var ist=new Date(now.getTime()+(330+now.getTimezoneOffset())*60000);
+  var d=document.getElementById('date');
+  d.min=new Date(ist.getTime()-CFG.maxBackdateDays*86400000).toISOString().slice(0,10);
+  if(CFG.futureAllowed)d.removeAttribute('max');
+  else d.max=ist.toISOString().slice(0,10);
+  var st=localStorage.getItem('bookletDefaultStation')||'';
+  if(st&&!document.getElementById('sellingStation').value)document.getElementById('sellingStation').value=st;
+  if(CFG.defaultAmount!==''&&CFG.defaultAmount!=null&&!document.getElementById('amount').value)
+    document.getElementById('amount').value=CFG.defaultAmount;
+}
+function loadSettings(){
+  if(!PIN)return;
+  google.script.run.withSuccessHandler(function(r){
+    if(authFail(r))return;
+    if(!r.ok)return;
+    ROLE=r.role;sessionStorage.setItem('bookletRole',ROLE);
+    CFG=r;applySettings();
+  }).getSettings(PIN);
+}
+function saveDeviceSettings(){
+  localStorage.setItem('bookletEnteredBy',val('set-myname'));
+  localStorage.setItem('bookletDefaultStation',val('set-station'));
+  document.getElementById('enteredBy').value=val('set-myname');
+  if(val('set-station'))document.getElementById('sellingStation').value=val('set-station');
+  document.getElementById('deviceMsg').innerHTML='<div class="ok">Saved on this device.</div>';
+}
+function saveOwnerSettings(){
+  var data={staffPin:val('set-staffpin'),ownerPin:val('set-ownerpin'),
+    maxBackdateDays:val('set-backdate'),
+    futureAllowed:val('set-future')==='yes',
+    requireAmount:val('set-reqamount')==='yes',
+    requireEnteredBy:val('set-reqentered')==='yes',
+    defaultAmount:val('set-defamount'),theme:val('set-theme-default')};
+  google.script.run.withSuccessHandler(function(r){
+    if(!r.ok){document.getElementById('ownerSetMsg').innerHTML='<div class="err">'+r.error+'</div>';return;}
+    document.getElementById('set-staffpin').value='';
+    document.getElementById('set-ownerpin').value='';
+    document.getElementById('ownerSetMsg').innerHTML='<div class="ok">Owner settings saved.'+
+      (r.pinChanged?' PIN changed - login again with new PIN.':'')+'</div>';
+    if(r.pinChanged)setTimeout(lockApp,1500);else loadSettings();
+  }).withFailureHandler(function(){
+    document.getElementById('ownerSetMsg').innerHTML='<div class="err">Save failed. Try again.</div>';
+  }).updateSettings(data,PIN);
+}
+function renderDashboard(d){
+    if(!d||!d.ok){document.getElementById('d-updated').textContent=(d&&d.error)||'Could not load.';return;}
+    document.getElementById('d-sold').textContent=d.sold;
+    document.getElementById('d-avail').textContent=d.available;
+    document.getElementById('d-pct').textContent=d.percentSold+'%';
+    document.getElementById('d-bar').style.width=d.percentSold+'%';
+    document.getElementById('d-updated').textContent='Live · Updated '+d.updatedAt+' · Total '+d.total+' booklets';
+    document.getElementById('d-stations').innerHTML=d.byStation.map(function(s){
+      return '<div class="row"><span>'+esc(s.station)+'</span><b>'+s.sold+' sold</b></div>';}).join('');
+    document.getElementById('d-codes').innerHTML=d.byCode.map(function(c){
+      var pct=c.total?Math.round(c.sold/c.total*100):0;
+      return '<div class="row"><span><b>'+c.code+'</b></span><span>'+c.sold+' / '+c.total+' sold · '+c.available+' left</span></div>'+
+        '<div class="bar"><i style="width:'+pct+'%"></i></div>';}).join('');
+    document.getElementById('d-expiry').innerHTML=
+      '<div class="row"><span>Expiring in next 30 days</span><b>'+d.expiringSoonCount+'</b></div>'+
+      '<div class="row"><span>Already expired</span><b>'+d.expiredCount+'</b></div>'+
+      d.expiringSoon.map(entryRow).join('');
+    document.getElementById('d-recent').innerHTML=d.recent.length?d.recent.map(entryRow).join(''):'<div class="muted">No entries yet</div>';
+}
+function money(n){return n==null?'':'₹'+Number(n).toLocaleString('en-IN');}
+function groupRows(list){
+  if(!list||!list.length)return '<div class="muted">No data yet</div>';
+  var max=Math.max.apply(null,list.map(function(g){return g.sold;}))||1;
+  return list.map(function(g){
+    return '<div class="row"><span><b>'+esc(g.name)+'</b></span><span>'+g.sold+' sold'+
+      (g.collection!=null?' · '+money(g.collection):'')+'</span></div>'+
+      '<div class="bar"><i style="width:'+Math.round(g.sold/max*100)+'%"></i></div>';
+  }).join('');
+}
+function chartCols(list){
+  var max=Math.max.apply(null,list.map(function(d){return d.sold;}))||1;
+  return '<div class="chart">'+list.map(function(d){
+    return '<div class="col"><div class="val">'+(d.sold||'')+'</div>'+
+      '<div class="barv" style="height:'+Math.max(3,Math.round(d.sold/max*72))+'px"></div>'+
+      '<div class="lab">'+esc(d.label)+'</div></div>';
+  }).join('')+'</div>';
+}
+function renderAnalytics(a){
+  var el=document.getElementById('analytics');
+  if(!a||!a.ok){el.innerHTML='<div class="card"><h2>Analytics</h2><div class="muted">Could not load analytics.</div></div>';return;}
+  var owner=a.role==='owner';
+  function period(name,p){
+    return '<div class="stat"><b>'+p.sold+'</b><span>'+name+(owner&&p.collection!=null?'<br>'+money(p.collection):'')+'</span></div>';
+  }
+  el.innerHTML=
+  '<div class="grid">'+period('Today',a.today)+period('Last 7 Days',a.week)+period('This Month',a.month)+'</div>'+
+  (owner?'<div class="card"><h2>Collection</h2>'+
+    '<div class="row"><span>Total collection recorded</span><b>'+money(a.totalCollection)+'</b></div>'+
+    '<div class="row"><span>Entries with amount blank</span><b>'+a.missingAmount+'</b></div>'+
+    '<div class="muted">Set Default Amount in Owner Settings so amount auto-fills on every entry.</div></div>':'')+
+  '<div class="card"><h2>Sales - Last 14 Days</h2>'+chartCols(a.last14)+
+    '<div class="row" style="margin-top:14px"><span>Average per day</span><b>'+a.avgPerDay+'</b></div>'+
+    '<div class="row"><span>Best day (14 days)</span><b>'+esc(a.bestDay.label)+' · '+a.bestDay.sold+' sold</b></div></div>'+
+  '<div class="card"><h2>Sales - Last 6 Months</h2>'+chartCols(a.months)+'</div>'+
+  '<div class="card"><h2>By Selling Station</h2>'+groupRows(a.byStation)+'</div>'+
+  '<div class="card"><h2>By Booklet Code</h2>'+groupRows(a.byCode)+'</div>'+
+  (owner?'<div class="card"><h2>By Payment Mode</h2>'+groupRows(a.byPayment)+'</div>'+
+         '<div class="card"><h2>By Entered By</h2>'+groupRows(a.byEnteredBy)+'</div>':'')+
+  '<div class="card"><h2>Expiry & Customers</h2>'+
+    '<div class="row"><span>Expiring in 30 days</span><b>'+a.expiring30+'</b></div>'+
+    '<div class="row"><span>Expiring in 90 days</span><b>'+a.expiring90+'</b></div>'+
+    '<div class="row"><span>Already expired</span><b>'+a.expired+'</b></div>'+
+    '<div class="row"><span>Repeat customers</span><b>'+a.repeatCustomers+'</b></div>'+
+    '<div class="muted">Analytics updated '+esc(a.updatedAt)+(owner?' · Owner view':' · Staff view (money hidden)')+'</div></div>';
+}
+function loadAnalytics(){
+  if(!PIN)return;
+  google.script.run.withSuccessHandler(function(a){
+    if(authFail(a))return;
+    renderAnalytics(a);
+  }).withFailureHandler(function(){}).analyticsData(PIN);
+}
+function loadDashboard(){
+  if(!PIN)return;
+  google.script.run.withSuccessHandler(function(d){
+    if(authFail(d))return;
+    renderDashboard(d);
+  }).withFailureHandler(function(){
+    document.getElementById('d-updated').textContent='Could not load. Tap Refresh.';
+  }).dashboardData(PIN);
+}
+function loadEntries(){
+  if(!PIN)return;
+  google.script.run.withSuccessHandler(function(r){
+    if(r&&r.ok){ENTRIES=r.entries||[];entriesLoaded=true;}
+  }).getAllEntries(PIN);
+}
+function bookletLabel(n){
+  var code=n<=200?'IT':n<=400?'VJ':n<=600?'RR':n<=800?'PP':n<=1000?'LQ':'MRT';
+  return code+'-'+n;
+}
+function doSearch(){
+  var q=val('searchInput');
+  var box=document.getElementById('searchResult');
+  document.getElementById('searchMsg').innerHTML='';
+  if(!q){box.innerHTML='';return;}
+  if(!entriesLoaded){
+    box.innerHTML='<div class="muted">Loading entries...</div>';
+    loadEntries();
+    setTimeout(doSearch,600);
+    return;
+  }
+  var m=q.toUpperCase().replace(/\s+/g,'').match(/^([A-Z]+)?-?(\d+)$/);
+  if(m){
+    var n=Number(m[2]);
+    if(n>=1&&n<=2000){
+      var label=bookletLabel(n);
+      if(m[1]&&label.indexOf(m[1]+'-')!==0){
+        box.innerHTML='<div class="err">Wrong code. Booklet '+n+' is '+label+'.</div>';return;
+      }
+      var found=null;
+      for(var i=0;i<ENTRIES.length;i++){if(ENTRIES[i].n===n){found=ENTRIES[i];break;}}
+      if(!found){box.innerHTML='<p><b>'+label+'</b> <span class="badge avail">Available</span></p><p class="muted">This booklet is not sold yet.</p>';return;}
+      var e=found;
+      box.innerHTML='<p><b>'+esc(e.bookletNo)+'</b> <span class="badge sold">Sold</span></p>'+
+        '<div class="row"><span>Customer</span><b>'+esc(e.customerName)+'</b></div>'+
+        '<div class="row"><span>Mobile</span><a class="call" href="tel:+91'+esc(e.mobileNumber)+'">'+esc(e.mobileNumber)+'</a></div>'+
+        '<div class="row"><span>Selling Station</span><b>'+esc(e.sellingStation)+'</b></div>'+
+        '<div class="row"><span>Date</span><b>'+esc(e.date)+'</b></div>'+
+        '<div class="row"><span>Expiry Date</span><b>'+esc(e.expiryDate)+'</b></div>'+
+        '<button class="btn2" onclick="openOwner(\''+esc(e.bookletNo)+'\')">Owner Edit / Delete</button>';
+      return;
+    }
+  }
+  var ql=q.toLowerCase();
+  var digits=q.replace(/\D/g,'');
+  var matches=ENTRIES.filter(function(e){
+    return e.customerName.toLowerCase().indexOf(ql)!==-1||
+      (digits.length>=4&&e.mobileNumber.replace(/\D/g,'').indexOf(digits)!==-1);
+  }).slice(0,20);
+  box.innerHTML=matches.length?matches.map(entryRow).join(''):'<div class="muted">No matching entries found.</div>';
+}
+document.getElementById('searchInput').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch();});
+document.getElementById('searchInput').addEventListener('input',doSearch);
+(function(){
+  var now=new Date();
+  var ist=new Date(now.getTime()+(330+now.getTimezoneOffset())*60000);
+  var today=ist.toISOString().slice(0,10);
+  var min=new Date(ist.getTime()-7*86400000).toISOString().slice(0,10);
+  var d=document.getElementById('date');
+  d.value=today;d.max=today;d.min=min;
+  var staff=localStorage.getItem('bookletEnteredBy')||'';
+  if(staff)document.getElementById('enteredBy').value=staff;
+})();
+function setMsg(html){document.getElementById('msg').innerHTML=html;}
+function showSold(e){
+  document.getElementById('modalBody').innerHTML=
+    '<p>Booklet No. <b>'+esc(e.bookletNo)+'</b> is already sold.</p>'+
+    '<p><b>Customer:</b> '+esc(e.customerName)+'<br><b>Mobile:</b> '+esc(e.mobileNumber)+
+    '<br><b>Selling Station:</b> '+esc(e.sellingStation)+'<br><b>Date:</b> '+esc(e.date)+
+    '<br><b>Expiry Date:</b> '+esc(e.expiryDate)+'</p><p>This entry was not saved.</p>';
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(id){document.getElementById(id).style.display='none';}
+document.getElementById('bookletNo').addEventListener('change',function(){
+  var v=val('bookletNo');if(!v||!PIN)return;
+  if(entriesLoaded){
+    var mm=v.toUpperCase().replace(/\s+/g,'').match(/^([A-Z]+)?-?(\d+)$/);
+    if(mm){
+      var nn=Number(mm[2]);
+      for(var i=0;i<ENTRIES.length;i++){
+        if(ENTRIES[i].n===nn){showSold(ENTRIES[i]);return;}
+      }
+    }
+  }
+  document.getElementById('bookletNo').value=v.toUpperCase();
+  google.script.run.withSuccessHandler(function(r){
+    if(authFail(r))return;
+    if(!r.ok){setMsg('<div class="err">'+r.error+'</div>');return;}
+    setMsg('');document.getElementById('bookletNo').value=r.bookletNo;
+    if(r.sold)showSold(r);
+  }).withFailureHandler(function(){setMsg('<div class="err">Could not check this booklet. Please try again.</div>');}).checkBooklet(v,PIN);
+});
+function collect(){
+  return {bookletNo:val('bookletNo'),customerName:val('customerName'),
+    mobileNumber:val('mobileNumber'),sellingStation:val('sellingStation'),date:val('date'),
+    amount:val('amount'),paymentMode:val('paymentMode'),enteredBy:val('enteredBy'),pin:PIN};
+}
+function validateClient(data){
+  if(!data.bookletNo)return 'Enter booklet number.';
+  if(data.customerName.length<3)return 'Enter full customer name.';
+  var digits=data.mobileNumber.replace(/\D/g,'');
+  if(digits.length===12&&digits.indexOf('91')===0)digits=digits.slice(2);
+  if(digits.length===11&&digits.indexOf('0')===0)digits=digits.slice(1);
+  if(!/^[6-9]\d{9}$/.test(digits))return 'Enter a valid 10-digit mobile number.';
+  if(!data.sellingStation)return 'Select selling station.';
+  if(!data.date)return 'Select date.';
+  if(CFG.requireAmount&&(data.amount===''||isNaN(Number(data.amount))||Number(data.amount)<0))return 'Enter amount received (0 if free).';
+  if(CFG.requireAmount&&!data.paymentMode)return 'Select payment mode.';
+  if(CFG.requireEnteredBy&&data.enteredBy.length<2)return 'Enter your name in Entered By.';
+  return '';
+}
+function confirmEntry(){
+  var data=collect();
+  var err=validateClient(data);
+  if(err){setMsg('<div class="err">'+err+'</div>');return;}
+  setMsg('');
+  var body=
+    '<div class="row"><span>Booklet No.</span><b>'+esc(data.bookletNo.toUpperCase())+'</b></div>'+
+    '<div class="row"><span>Customer</span><b>'+esc(data.customerName)+'</b></div>'+
+    '<div class="row"><span>Mobile</span><b>'+esc(data.mobileNumber)+'</b></div>'+
+    '<div class="row"><span>Selling Station</span><b>'+esc(data.sellingStation)+'</b></div>'+
+    '<div class="row"><span>Date</span><b>'+esc(data.date)+'</b></div>'+
+    '<div class="row"><span>Amount</span><b>₹'+esc(data.amount)+' · '+esc(data.paymentMode)+'</b></div>'+
+    '<div class="row"><span>Entered By</span><b>'+esc(data.enteredBy)+'</b></div>'+
+    '<div id="mobileWarn"></div>';
+  document.getElementById('confirmBody').innerHTML=body;
+  document.getElementById('confirmModal').style.display='flex';
+  google.script.run.withSuccessHandler(function(r){
+    if(r&&r.ok&&r.booklets&&r.booklets.length){
+      document.getElementById('mobileWarn').innerHTML=
+        '<div class="warn">This mobile already has booklet: <b>'+esc(r.booklets.join(', '))+
+        '</b>. Continue only if this is a genuine second booklet.</div>';
+    }
+  }).checkMobile(data.mobileNumber,PIN);
+}
+function submitForm(){closeModal('confirmModal');attempt(1);}
+function attempt(n){
+  if(submitting&&n===1)return;
+  var data=collect();
+  var digits=data.mobileNumber.replace(/\D/g,'');
+  if(digits.length===12&&digits.indexOf('91')===0)digits=digits.slice(2);
+  if(digits.length===11&&digits.indexOf('0')===0)digits=digits.slice(1);
+  submitting=true;
+  var btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='Saving...';setMsg('');
+  google.script.run.withSuccessHandler(function(r){
+    if(authFail(r)){submitting=false;btn.disabled=false;btn.textContent='Review & Submit';return;}
+    if(r.busy&&n<4){
+      setMsg('<div class="err">Another entry is saving, retrying...</div>');
+      setTimeout(function(){submitting=false;attempt(n+1);},3000);return;
+    }
+    submitting=false;btn.disabled=false;btn.textContent='Review & Submit';
+    if(r.sold){
+      var e=r.existing;
+      if(e.customerName.toLowerCase()===data.customerName.toLowerCase()&&
+         String(e.mobileNumber).replace(/\D/g,'').slice(-10)===digits){
+        setMsg('<div class="ok">Saved - Booklet '+e.bookletNo+' - Expiry '+e.expiryDate+'</div>');
+        clearForm();loadDashboard();loadEntries();return;
+      }
+      showSold(e);return;
+    }
+    if(!r.ok){setMsg('<div class="err">'+r.error+'</div>');return;}
+    localStorage.setItem('bookletEnteredBy',data.enteredBy);
+    setMsg('<div class="ok">Saved - Booklet '+r.bookletNo+' - Expiry '+r.expiryDate+'</div>');
+    clearForm();loadDashboard();loadEntries();
+  }).withFailureHandler(function(){
+    if(n<3){setTimeout(function(){submitting=false;attempt(n+1);},3000);return;}
+    submitting=false;btn.disabled=false;btn.textContent='Review & Submit';
+    setMsg('<div class="err">Entry could not be saved. Please try again.</div>');
+  }).submitEntry(data);
+}
+function clearForm(){
+  ['bookletNo','customerName','mobileNumber','amount'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('sellingStation').value=localStorage.getItem('bookletDefaultStation')||'';
+  document.getElementById('paymentMode').value='';
+  if(CFG.defaultAmount!==''&&CFG.defaultAmount!=null)document.getElementById('amount').value=CFG.defaultAmount;
+}
+function openOwner(booklet){
+  ownerBooklet=booklet;
+  document.getElementById('ownerPin').value='';
+  document.getElementById('ownerPinStep').style.display='block';
+  document.getElementById('ownerForm').style.display='none';
+  document.getElementById('ownerMsg').innerHTML='';
+  document.getElementById('ownerModal').style.display='flex';
+}
+function ddmmyyyyToIso(s){
+  var p=String(s||'').split('-');
+  if(p.length!==3)return '';
+  return p[2]+'-'+p[1]+'-'+p[0];
+}
+function ownerLoad(){
+  var pin=val('ownerPin');
+  google.script.run.withSuccessHandler(function(r){
+    if(!r.ok){document.getElementById('ownerMsg').innerHTML='<div class="err">'+r.error+'</div>';return;}
+    document.getElementById('ownerPinStep').style.display='none';
+    document.getElementById('ownerForm').style.display='block';
+    document.getElementById('o-customerName').value=r.customerName;
+    document.getElementById('o-mobileNumber').value=r.mobileNumber;
+    document.getElementById('o-sellingStation').value=r.sellingStation;
+    document.getElementById('o-date').value=ddmmyyyyToIso(r.date);
+    document.getElementById('o-amount').value=r.amount;
+    document.getElementById('o-paymentMode').value=r.paymentMode;
+    document.getElementById('o-enteredBy').value=r.enteredBy;
+    document.getElementById('ownerMsg').innerHTML='<div class="ok">'+esc(r.bookletNo)+' loaded. Entry time stays secret in sheet.</div>';
+  }).withFailureHandler(function(){
+    document.getElementById('ownerMsg').innerHTML='<div class="err">Could not load. Try again.</div>';
+  }).ownerGet(ownerBooklet,pin);
+}
+function ownerSave(){
+  var data={customerName:val('o-customerName'),mobileNumber:val('o-mobileNumber'),
+    sellingStation:val('o-sellingStation'),date:val('o-date'),amount:val('o-amount'),
+    paymentMode:val('o-paymentMode'),enteredBy:val('o-enteredBy')};
+  google.script.run.withSuccessHandler(function(r){
+    if(!r.ok){document.getElementById('ownerMsg').innerHTML='<div class="err">'+r.error+'</div>';return;}
+    document.getElementById('ownerMsg').innerHTML='<div class="ok">Saved changes for '+esc(r.bookletNo)+'.</div>';
+    loadDashboard();loadEntries();setTimeout(doSearch,800);
+  }).withFailureHandler(function(){
+    document.getElementById('ownerMsg').innerHTML='<div class="err">Save failed. Try again.</div>';
+  }).ownerUpdate(ownerBooklet,data,val('ownerPin'));
+}
+function ownerDeleteEntry(){
+  if(!confirm('Delete entry '+ownerBooklet+'? Booklet will become available again.'))return;
+  google.script.run.withSuccessHandler(function(r){
+    if(!r.ok){document.getElementById('ownerMsg').innerHTML='<div class="err">'+r.error+'</div>';return;}
+    closeModal('ownerModal');
+    document.getElementById('searchResult').innerHTML='<div class="ok">Deleted '+esc(r.bookletNo)+'. It is available again.</div>';
+    loadDashboard();
+  }).withFailureHandler(function(){
+    document.getElementById('ownerMsg').innerHTML='<div class="err">Delete failed. Try again.</div>';
+  }).ownerDelete(ownerBooklet,val('ownerPin'));
+}
+if(PIN){
+  google.script.run.withSuccessHandler(function(r){
+    if(r.ok){
+      ROLE=r.role||ROLE;CFG=r;ENTRIES=r.entries||[];entriesLoaded=true;
+      document.getElementById('lockScreen').style.display='none';
+      applySettings();renderDashboard(r.dashboard);loadAnalytics();resetIdle();
+    } else lockApp();
+  }).unlockData(PIN);
+}
+setInterval(function(){
+  if(PIN&&document.getElementById('tab-dashboard').classList.contains('active'))loadDashboard();
+},30000);
+</script></body></html>

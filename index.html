@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Booklet Register - Dosa Charcoal & La Qbical Cafe</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Booklet Register">
-<meta name="theme-color" content="#811D25"><base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booklet Register - Dosa Charcoal & La Qbical Cafe</title><base target="_top">
 <meta name="theme-color" content="#811d25">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -57,6 +54,38 @@ a.call{color:var(--primary);font-weight:bold;text-decoration:none}
 .chart .barv{width:100%;max-width:26px;background:var(--primary);border-radius:5px 5px 0 0;min-height:3px}
 .chart .lab{font-size:9px;color:#888;margin-top:4px;transform:rotate(-35deg);white-space:nowrap}
 .chart .val{font-size:10px;font-weight:bold;color:var(--primary)}
+
+/* --- Speed + alignment polish --- */
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header,nav{padding-left:max(16px,calc((100% - 640px)/2 + 16px));padding-right:max(16px,calc((100% - 640px)/2 + 16px))}
+header{align-items:center}
+nav button{min-height:52px;cursor:pointer}
+main{padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.card{padding:18px}
+.grid{align-items:stretch}
+.stat{display:flex;flex-direction:column;justify-content:center;min-height:92px;padding:14px 6px}
+.stat b{font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{display:block;margin-top:4px;line-height:1.25}
+.row{align-items:baseline}
+.row>*:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.row span:first-child{flex:1;min-width:0}
+input,select{min-height:52px;border-radius:12px;outline:none}
+input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.btn,.btn2,.btndanger{min-height:52px;border-radius:12px;cursor:pointer}
+.btn:active,.btn2:active,nav button:active{transform:scale(.99)}
+.refresh{float:none}
+.card>h2{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#lockScreen .box{width:min(420px,100%)}
+#pinInput{min-height:64px}
+.chart{height:128px;padding:0 2px}
+.chart .lab{transform:none;font-size:9px;margin-top:5px;height:12px}
+.chart .col{min-width:0}
+.themes{grid-template-columns:1fr 1fr}
+.themebtn{min-height:52px}
+.tab.active{animation:fadein .12s ease-out}
+@keyframes fadein{from{opacity:.4}to{opacity:1}}
+@media(max-width:380px){.stat b{font-size:22px}header h1{font-size:20px}nav button{font-size:13px}}
 </style></head><body>
 <div id="lockScreen"><div class="box">
 <h2>Booklet Register</h2>
@@ -80,7 +109,7 @@ a.call{color:var(--primary);font-weight:bold;text-decoration:none}
 <div class="stat"><b id="d-avail">-</b><span>Available</span></div>
 <div class="stat"><b id="d-pct">-</b><span>% Sold</span></div>
 </div>
-<div class="card"><button class="refresh" onclick="loadDashboard()">Refresh</button>
+<div class="card"><button class="refresh" onclick="loadDashboard();loadAnalytics(true)">Refresh</button>
 <h2>Live Dashboard</h2><div class="bar"><i id="d-bar" style="width:0%"></i></div>
 <div class="muted" id="d-updated">Loading...</div>
 <div id="d-stations"></div></div>
@@ -185,6 +214,8 @@ a.call{color:var(--primary);font-weight:bold;text-decoration:none}
 <div id="ownerMsg"></div>
 <button class="btn2" onclick="closeModal('ownerModal')">Close</button>
 </div></div>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.google.com">
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycbxw9eM5D2rlgQi4dEq5tk1qxR6TuEJ88eBFVfJKzC1g9FKw4q1Clzt_S-lefHmt3C7Niw/exec';
 var __cbSeq=0;
@@ -217,6 +248,13 @@ Object.defineProperty(google.script,'run',{get:function(){
   });
   return runner;
 }});
+/* Warm the Apps Script backend while user types PIN */
+apiCall('ping',[],function(){},function(){});
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 </script>
 <script>
 var submitting=false;
@@ -471,10 +509,18 @@ function renderAnalytics(a){
     '<div class="row"><span>Repeat customers</span><b>'+a.repeatCustomers+'</b></div>'+
     '<div class="muted">Analytics updated '+esc(a.updatedAt)+(owner?' · Owner view':' · Staff view (money hidden)')+'</div></div>';
 }
-function loadAnalytics(){
+var analyticsAt=0;
+function loadAnalytics(force){
   if(!PIN)return;
+  try{
+    var cached=JSON.parse(localStorage.getItem('bookletAnalytics')||'null');
+    if(cached&&cached.role===ROLE)renderAnalytics(cached);
+  }catch(e){}
+  if(!force&&Date.now()-analyticsAt<60000)return;
+  analyticsAt=Date.now();
   google.script.run.withSuccessHandler(function(a){
     if(authFail(a))return;
+    try{localStorage.setItem('bookletAnalytics',JSON.stringify(a));}catch(e){}
     renderAnalytics(a);
   }).withFailureHandler(function(){}).analyticsData(PIN);
 }

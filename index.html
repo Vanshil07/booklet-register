@@ -618,11 +618,23 @@ function doSearch(){
   var station=document.getElementById('searchStation').value;
   var byN={};ENTRIES.forEach(function(e){byN[e.n]=e;});
   if(!q){
-    var recent=ENTRIES.slice(-10).reverse();
-    count.textContent=ENTRIES.length+' sold · '+(2000-ENTRIES.length)+' available · type to search instantly';
-    box.innerHTML=searchFilter==='available'
-      ?'<div class="muted" style="margin-top:10px">Type a booklet number to check availability, e.g. VJ-246.</div>'
-      :(recent.length?'<div class="muted" style="margin-top:10px">Recent sold</div>'+recent.map(searchCard).join(''):'<div class="muted">No entries yet.</div>');
+    var byN2={};ENTRIES.forEach(function(e){byN2[e.n]=e;});
+    count.textContent=ENTRIES.length+' sold · '+(2000-ENTRIES.length)+' available · in booklet order from 1';
+    if(searchFilter==='available'){
+      var avail=[];
+      for(var n2=1;n2<=2000&&avail.length<50;n2++){if(!byN2[n2])avail.push(n2);}
+      box.innerHTML='<div class="muted" style="margin-top:10px">Available from booklet 1</div>'+avail.map(function(n2){
+        var label=bookletLabel(n2);
+        return '<div class="resultcard"><div class="row" style="border:0;padding:0"><span><b>'+label+'</b></span>'+
+        '<span class="badge avail">Available</span></div>'+
+        '<button class="btn2" onclick="sellBooklet(\''+label+'\')">Sell This Booklet</button></div>';
+      }).join('');
+      return;
+    }
+    var ordered=ENTRIES.slice().sort(function(a,b){return a.n-b.n;});
+    box.innerHTML=ordered.length
+      ?'<div class="muted" style="margin-top:10px">Sold booklets in order from booklet 1</div>'+ordered.slice(0,50).map(searchCard).join('')
+      :'<div class="muted">No entries yet.</div>';
     return;
   }
   var m=q.toUpperCase().replace(/\s+/g,'').match(/^([A-Z]+)?-?(\d+)$/);
@@ -657,7 +669,7 @@ function doSearch(){
       e.customerName.toLowerCase().indexOf(ql)!==-1||
       e.sellingStation.toLowerCase().indexOf(ql)!==-1||
       (digits.length>=3&&e.mobileNumber.replace(/\D/g,'').indexOf(digits)!==-1);
-  }).slice(0,50);
+  }).sort(function(a,b){return a.n-b.n;}).slice(0,50);
   count.textContent=matches.length+' result'+(matches.length===1?'':'s');
   box.innerHTML=matches.length?matches.map(searchCard).join('')
     :'<div class="muted" style="margin-top:10px">No matching entries found.</div>';
